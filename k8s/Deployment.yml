@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aws-s3-secret
+type: Opaque
+data:
+  AWS_ACCESS_KEY_ID: QVNJQVlEMkJOT0hPV0ZFQ0pMVk0=
+  AWS_SECRET_ACCESS_KEY: K1YzQU1OaGlLajlySVRlYUVaRWlyRkNWd2o3Z05pNmIrMDZCMzVzQQ==
+  AWS_SESSION_TOKEN: SVFvSmIzSnBaMmx1WDJWakVJSC8vLy8vLy8vLy93RWFDWFZ6TFhkbGMzUXRNaUpITUVVQ0lCYXg4NU9SNXdqajFtdFVPazA4cXFyUW1rWjZldEtkbXpCVlBJWExramNZQWlFQXE3YXAzMDFBNXBXaUVFdlpRNjF3ajIxYVU5N1dKNlFSZkhJZk1YUksvcndxcmdJSVNoQUNHZ3cxTlRjNU5EWXdOek0xTmpVaURFbUdHd0JJNUU0QkZ4d091U3FMQXB6b3lVVlA4amhLdlI3cUlwd3dRbXNwbkgwdEtIdFpFVHdQcERNS3JVUDRhalFnYkNZZHlkcnJ4b3Y5Q1R2VWdRZ3c4bldkSG9FTnE0eGVlaTNRNksydUFVbTliZVpkckNRVE9SYnRuRWJSb1B0dzh2VmtGcG1UMEh1bU80S29pOHZNSThObFhnM3JSR3ZzRU10WUh1blZEUFVHenhLcUJmM1dTRFUvRFNoS0Jqc0dWamhkb2ZqL2NTYWZKTmNIN1ZQQ2tmRXNYOHZKeEEvZFZVcS84ZTQwekxiVXpXZDNZcys3TXprTGJEdE5oT015Q0tST1A0dXdXTXZmY2ZBV3hJQlB0ZE9xOUpwQUdpclJzTHJhand1eEozOXZQc002TFVXQ1Njc0tYLytOYUtWRVpaaEVndU1NblUwbzV1bzlEM3ZZRmJmalBibzhhWVROaDZPT2R2YnVORFc5VDcwZ1lqV0Z2akRZNHJIT0JqcWRBWWNFL3FFU0dkSmZoVDNTYS9BTDhlMXhIZUV6TzIrRXBydDlSbmFBQVlRWVAvZWR5N1Vaa1dISC9NVWdtZEU3ZlRqUERKUEpXQkQ1cHJjRVE2VHQ2M3B0ZDBSdzJadzFMSzg2K1BMOExjVWNHazNZN2twNDdMKzJlMHorRGN3ZDQ1V0N3YURYTDM5ZXpwaWFyNW80d2JlbjV6NExVMDBHZGc5SUdoZWdTRlQ3eldTZi9lemI4RmJpcVRldFFOYktVQU1TS0d5WjNIb0JhNm9DTElVPQ==
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rekognition-cluster
+  labels:
+    app: rekognition 
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rekognition
+  template:
+    metadata:
+      labels:
+        app: rekognition 
+    spec:
+      containers:
+        - name: rekognition-container
+          image: 557946073565.dkr.ecr.us-east-1.amazonaws.com/rekognition:latest
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          env:
+          - name: OUTPUT_BUCKET
+            value: "lks-output-bucket"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: aws-s3-secret
+                key: AWS_ACCESS_KEY_ID
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: aws-s3-secret
+                key: AWS_SECRET_ACCESS_KEY
+          - name: AWS_SESSION_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: aws-s3-secret
+                key: AWS_SESSION_TOKEN
+          ports:
+            - containerPort: 8080    
+      
